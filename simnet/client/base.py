@@ -197,10 +197,10 @@ class BaseClient(AbstractAsyncContextManager["BaseClient"]):
 
     def get_lab_api_header(
         self,
-        headers: HeaderTypes,
+        headers: HeaderTypes | None,
         lang: str | None = None,
-        ds: str = None,
-        ds_type: str = None,
+        ds: str | None = None,
+        ds_type: DSType | None = None,
         new_ds: bool = False,
         data: typing.Any = None,
         params: QueryParamTypes | None = None,
@@ -225,7 +225,7 @@ class BaseClient(AbstractAsyncContextManager["BaseClient"]):
         headers["x-rpc-device_id"] = self.get_device_id()
         headers["x-rpc-device_fp"] = self.get_device_fp()
         if self.region == Region.OVERSEAS:
-            if self.game == Game.ZZZ:
+            if self.game in (Game.PLANET, Game.ZZZ):
                 headers["x-rpc-lang"] = self.lang or lang
             headers["x-rpc-language"] = self.lang or lang
         if ds is None:

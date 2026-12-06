@@ -9,6 +9,7 @@ UID_LENGTH: Mapping[Game, int] = {
     Game.STARRAIL: 9,
     Game.HONKAI: 8,
     Game.ZZZ: 9,
+    Game.PLANET: 9,
 }
 UID_RANGE: Mapping[Game, Mapping[Region, Sequence[int]]] = {
     Game.GENSHIN: {
@@ -25,6 +26,10 @@ UID_RANGE: Mapping[Game, Mapping[Region, Sequence[int]]] = {
     },
     Game.ZZZ: {
         Region.OVERSEAS: (10, 13, 15, 17),
+    },
+    Game.PLANET: {
+        Region.OVERSEAS: (6, 7, 8, 9),
+        Region.CHINESE: (1, 2),
     },
 }
 
@@ -135,6 +140,33 @@ def recognize_zzz_server(player_id: int) -> str:
     raise ValueError(f"player id {player_id} isn't associated with any server")
 
 
+def recognize_planet_server(player_id: int) -> str:
+    """Recognize which server a Planet UID is from.
+
+    Args:
+        player_id (int): The player ID to recognize the server for.
+
+    Returns:
+        str: The name of the server associated with the given player ID.
+
+    Raises:
+        ValueError: If the player ID is not associated with any server.
+    """
+    server = {
+        1: "prod_gf_cn",
+        2: "prod_gf_cn",
+        6: "prod_official_usa",
+        7: "prod_official_eur",
+        8: "prod_official_asia",
+        9: "prod_official_cht",
+    }.get(recognize_game_uid_first_digit(player_id, Game.PLANET))
+
+    if server:
+        return server
+
+    raise ValueError(f"player id {player_id} isn't associated with any server")
+
+
 def recognize_region(player_id: int, game: Game) -> Region | None:
     """
     Recognizes the region of a player ID for a given game.
@@ -177,6 +209,8 @@ def recognize_server(player_id: int, game: Game) -> str:
         return recognize_starrail_server(player_id)
     if game == Game.ZZZ:
         return recognize_zzz_server(player_id)
+    if game == Game.PLANET:
+        return recognize_planet_server(player_id)
     raise ValueError(f"{game} is not a valid game")
 
 
@@ -207,6 +241,15 @@ def recognize_zzz_game_biz(game_uid: int) -> str:
     return "nap_cn" if len(str(game_uid)) == 8 else "nap_global"
 
 
+def recognize_planet_game_biz(game_uid: int) -> str:
+    """Recognizes the game biz of a player ID for a game biz.
+
+    Returns:
+        str: The game biz the player ID belongs to.
+    """
+    return "hyg_cn" if game_uid < 600000000 else "hyg_global"
+
+
 def recognize_game_biz(player_id: int, game: Game) -> str:
     """
     Recognizes the game biz of a player ID for a given game.
@@ -227,4 +270,6 @@ def recognize_game_biz(player_id: int, game: Game) -> str:
         return recognize_starrail_game_biz(player_id)
     if game == Game.ZZZ:
         return recognize_zzz_game_biz(player_id)
+    if game == Game.PLANET:
+        return recognize_planet_game_biz(player_id)
     raise ValueError(f"{game} is not a valid game")

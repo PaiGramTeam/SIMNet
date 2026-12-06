@@ -65,6 +65,18 @@ def zzz_cookies() -> Optional["Cookies"]:
 
 
 @pytest.fixture(scope="session")
+def planet_cookies() -> Optional["Cookies"]:
+    cookies_str = os.environ.get("PLANET_COOKIES")
+    if not cookies_str:
+        return None
+    _cookies = Cookies(parse_cookie(cookies_str))
+    if _cookies.account_id is None:
+        warnings.warn(UserWarning("can not found account id in planet cookies"), stacklevel=2)
+
+    return _cookies
+
+
+@pytest.fixture(scope="session")
 def genshin_player_id() -> int | None:  # skipcq: PY-D0003
     _player_id = os.environ.get("GENSHIN_PLAYER_ID")
     if not _player_id:
@@ -87,6 +99,15 @@ def zzz_player_id() -> int | None:
     _player_id = os.environ.get("ZZZ_PLAYER_ID")
     if not _player_id:
         warnings.warn(UserWarning("No zzz player id set"), stacklevel=2)
+        return None
+    return int(_player_id)
+
+
+@pytest.fixture(scope="session")
+def planet_player_id() -> int | None:
+    _player_id = os.environ.get("PLANET_PLAYER_ID")
+    if not _player_id:
+        warnings.warn(UserWarning("No planet player id set"), stacklevel=2)
         return None
     return int(_player_id)
 

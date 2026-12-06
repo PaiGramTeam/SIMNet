@@ -12,6 +12,7 @@ from simnet.models.lab.daily import ClaimedDailyReward, DailyReward, DailyReward
 from simnet.utils.enums import Game, Region
 from simnet.utils.player import (
     recognize_genshin_server,
+    recognize_planet_server,
     recognize_starrail_server,
     recognize_zzz_server,
 )
@@ -66,6 +67,8 @@ class DailyRewardClient(BaseClient):
             headers["x-rpc-signgame"] = "hk4e"
         elif game is Game.ZZZ:
             headers["x-rpc-signgame"] = "zzz"
+        elif game is Game.PLANET:
+            headers["x-rpc-signgame"] = Game.PLANET.value
 
         if self.region == Region.OVERSEAS:
             headers["referer"] = "https://act.hoyolab.com/"
@@ -101,6 +104,15 @@ class DailyRewardClient(BaseClient):
                 )
                 params = params.set("uid", self.player_id)
                 params = params.set("region", recognize_zzz_server(self.player_id))
+            if game == Game.PLANET:
+                headers["referer"] = (
+                    "https://act.mihoyo.com/planet/community/signin/index.html?"
+                    "bbs_auth_required=true&act_id=e202611241658231&"
+                    "bbs_presentation_style=fullscreen&mhy_presentation_style=fullscreen&"
+                    "utm_source=bbs&utm_medium=10&utm_campaign=icon"
+                )
+                params = params.set("uid", self.player_id)
+                params = params.set("region", recognize_planet_server(self.player_id))
 
         url = base_url / endpoint
 

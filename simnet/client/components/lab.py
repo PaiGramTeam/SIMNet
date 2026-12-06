@@ -292,6 +292,15 @@ class LabClient(BaseClient):
         accounts = await self.get_game_accounts(lang=lang)
         return [account for account in accounts if account.game == Game.ZZZ]
 
+    async def get_planet_accounts(self, *, lang: str | None = None) -> list[Account]:
+        """Get the planet accounts of the currently logged-in user.
+
+        Returns:
+            List[Account]: A list of account info objects of planet accounts.
+        """
+        accounts = await self.get_game_accounts(lang=lang)
+        return [account for account in accounts if account.game == Game.PLANET]
+
     async def request_accompany_role(self, role_id: int, topic_id: int, *, lang: str | None = None) -> AccompanyRole:
         """Accompany a role to a topic.
 

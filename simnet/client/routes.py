@@ -230,11 +230,13 @@ RECORD_URL = GameRoute(
         "genshin": "https://bbs-api-os.hoyolab.com/game_record",
         "hkrpg": "https://bbs-api-os.hoyolab.com/game_record",
         "nap": "https://sg-act-nap-api.hoyolab.com/event/game_record_zzz",
+        "hyg": "https://sg-act-public-api.hoyolab.com/event/game_record_hyg",
     },
     chinese={
         "genshin": "https://api-takumi-record.mihoyo.com/game_record/app",
         "hkrpg": "https://api-takumi-record.mihoyo.com/game_record/app",
         "nap": "https://api-takumi-record.mihoyo.com/event/game_record_zzz",
+        "hyg": "https://api-takumi.mihoyo.com/event/game_record_hyg",
     },
 )
 
@@ -285,12 +287,14 @@ REWARD_URL = GameRoute(
         "honkai3rd": "https://sg-public-api.hoyolab.com/event/mani/?act_id=e202110291205111",
         "hkrpg": "https://sg-public-api.hoyolab.com/event/luna/os/?act_id=e202303301540311",
         "nap": "https://sg-act-nap-api.hoyolab.com/event/luna/zzz/os/?act_id=e202406031448091",
+        "hyg": "https://sg-act-public-api.hoyolab.com/event/luna/hyg/os/?act_id=e202611201450041",
     },
     chinese={
         "genshin": "https://api-takumi.mihoyo.com/event/luna/?act_id=e202311201442471",
         "honkai3rd": "https://api-takumi.mihoyo.com/event/luna/?act_id=e202207181446311",
         "hkrpg": "https://api-takumi.mihoyo.com/event/luna/?act_id=e202304121516551",
         "nap": "https://act-nap-api.mihoyo.com/event/luna/zzz/?act_id=e202406242138391",
+        "hyg": "https://api-takumi.mihoyo.com/event/luna/hyg/?act_id=e202611241658231",
     },
 )
 TAKUMI_URL = InternationalRoute(
@@ -347,6 +351,7 @@ CODE_URL = GameRoute(
         "genshin": "https://public-operation-hk4e.hoyoverse.com/common/apicdkey/api/webExchangeCdkey",
         "hkrpg": "https://public-operation-hkrpg.hoyoverse.com/common/apicdkey/api/webExchangeCdkeyRisk",
         "nap": "https://public-operation-nap.hoyoverse.com/common/apicdkey/api/webExchangeCdkeyRisk",
+        "hyg": "https://hyg-sdk-os.hoyoverse.com/common/apicdkey/api/webExchangeCdkeyRisk",
     },
     chinese={},
 )
@@ -355,6 +360,7 @@ CODE_HOYOLAB_URL = GameRoute(
         "genshin": "https://public-operation-hk4e.hoyoverse.com/common/apicdkey/api/webExchangeCdkeyHyl",
         "hkrpg": "https://public-operation-hkrpg.hoyoverse.com/common/apicdkey/api/webExchangeCdkeyHyl",
         "nap": "https://public-operation-nap.hoyoverse.com/common/apicdkey/api/webExchangeCdkeyHyl",
+        "hyg": "https://hyg-sdk-os.hoyoverse.com/common/apicdkey/api/webExchangeCdkeyHyl",
     },
     chinese={},
 )
@@ -374,6 +380,7 @@ SELF_HELP_URL = GameRoute(
         "genshin": "https://hk4e-api.mihoyo.com/common/hk4e_self_help_query",
         "hkrpg": "https://api-takumi.mihoyo.com/common/hkrpg_self_help_inquiry",
         "nap": "https://public-operation-nap.mihoyo.com/common/nap_self_help_query",
+        "hyg": "https://public-operation-hyg.mihoyo.com/common/hyg_self_help_query",
     },
 )
 
@@ -383,12 +390,14 @@ GAME_LOGIN_URL = GameRoute(
         "honkai3rd": "https://bh3-sdk-os.hoyoverse.com/bh3_os/combo/granter/login/v2/login",
         "hkrpg": "https://hkrpg-sdk-os.hoyoverse.com/hkrpg_global/combo/granter/login/v2/login",
         "nap": "https://nap-sdk-os.hoyoverse.com/nap_global/combo/granter/login/v2/login",
+        "hyg": "https://hyg-sdk-os.hoyoverse.com/hyg_global/combo/granter/login/v2/login",
     },
     chinese={
         "genshin": "https://hk4e-sdk.mihoyo.com/hk4e_cn/combo/granter/login/v2/login",
         "honkai3rd": "https://api-sdk.mihoyo.com/bh3_cn/combo/granter/login/v2/login",
         "hkrpg": "https://hkrpg-sdk.mihoyo.com/hkrpg_cn/combo/granter/login/v2/login",
         "nap": "https://nap-sdk.mihoyo.com/nap_cn/combo/granter/login/v2/login",
+        "hyg": "https://hyg-sdk.mihoyo.com/hyg_cn/combo/granter/login/v2/login",
     },
 )
 
@@ -399,6 +408,7 @@ GAME_WEB_LOGIN_URL = GameRoute(
         "honkai3rd": "https://api-sdk.mihoyo.com/bh3_cn/combo/granter/login/webLogin",
         "hkrpg": "https://hkrpg-sdk.mihoyo.com/hkrpg_cn/combo/granter/login/webLogin",
         "nap": "https://nap-sdk.mihoyo.com/nap_cn/combo/granter/login/webLogin",
+        "hyg": "https://hyg-sdk.mihoyo.com/hyg_cn/combo/granter/login/webLogin",
     },
 )
 

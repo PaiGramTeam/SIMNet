@@ -24,6 +24,15 @@ __all__ = (
 
 RECORD_CARD_MAP: dict[int, type["RecordCard"]] = {}
 
+#: Maps a game business code keyword to its game, checked in order.
+GAME_BIZ_MAP: dict[str, Game] = {
+    "hk4e": Game.GENSHIN,
+    "bh3": Game.HONKAI,
+    "hkrpg": Game.STARRAIL,
+    "nap": Game.ZZZ,
+    "hyg": Game.PLANET,
+}
+
 
 class Account(APIModel):
     """A representation of an account.
@@ -52,14 +61,9 @@ class Account(APIModel):
             Union[Game, str]: The game associated with the account. If the game cannot be determined,
                 the game business code is returned.
         """
-        if "hk4e" in self.game_biz:
-            return Game.GENSHIN
-        if "bh3" in self.game_biz:
-            return Game.HONKAI
-        if "hkrpg" in self.game_biz:
-            return Game.STARRAIL
-        if "nap" in self.game_biz:
-            return Game.ZZZ
+        for game_biz, game in GAME_BIZ_MAP.items():
+            if game_biz in self.game_biz:
+                return game
         try:
             return Game(self.game_biz)
         except ValueError:

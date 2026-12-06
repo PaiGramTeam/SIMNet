@@ -25,9 +25,11 @@ class Game(_enum.StrEnum):
         HONKAI (Game): Represents the game "Honkai Impact 3rd".
         STARRAIL (Game): Represents the game "Honkai Impact 3rd RPG".
         ZZZ (Game): Represents the game "Zenless Zone Zero".
+        PLANET (Game): Represents the game "Petit Planet".
     """
 
     GENSHIN = "genshin"
     HONKAI = "honkai3rd"
     STARRAIL = "hkrpg"
     ZZZ = "nap"
+    PLANET = "hyg"

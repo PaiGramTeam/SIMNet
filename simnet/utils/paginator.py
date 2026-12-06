@@ -25,7 +25,7 @@ class WishPaginator:
         self.fetch_data = fetch_data
         self.list_key = list_key
 
-    async def get(self, limit: int) -> list[dict]:
+    async def get(self, limit: int | None) -> list[dict]:
         """
         Fetches and returns the items up to the specified limit.
 
