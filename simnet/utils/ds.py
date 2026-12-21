@@ -9,9 +9,9 @@ from typing import Any
 from simnet.utils.enums import Region
 from simnet.utils.types import QueryParamTypes
 
-MIYOUSHE_VERSION = "2.119.2"
-MIYOUSHE_APP_DS = "24cf11fb14a84f0683e7cadf7c788ba2"
-MIYOUSHE_WEB_DS = "8fb73233f73e200aa1f818b5705d4442"
+MIYOUSHE_VERSION = "2.121.0"
+MIYOUSHE_APP_DS = "7844220d13c4e77bdbe154d95147d8d6"
+MIYOUSHE_WEB_DS = "d07ea534b4de60624e6fdeaab893c2f6"
 
 
 class DSType(Enum):
