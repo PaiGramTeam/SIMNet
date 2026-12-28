@@ -7,7 +7,7 @@ from httpx2 import QueryParams
 
 from simnet.client.base import BaseClient
 from simnet.client.routes import REWARD_URL
-from simnet.errors import GeetestTriggered
+from simnet.errors import GeetestChallengeFailed, GeetestTriggered, NeedChallenge
 from simnet.models.lab.daily import ClaimedDailyReward, DailyReward, DailyRewardInfo
 from simnet.utils.enums import Game, Region
 from simnet.utils.player import (
@@ -18,6 +18,25 @@ from simnet.utils.player import (
 )
 
 __all__ = ("DailyRewardClient",)
+
+
+def _check_verification(data: dict[str, Any], region: Region, *, submitted: bool) -> None:
+    """Distinguish a new challenge from a rejected verification attempt."""
+    if not isinstance(data, dict):
+        raise TypeError("Invalid daily reward response")
+    verification = data if region == Region.CHINESE else data.get("gt_result")
+    if verification is None or (region == Region.CHINESE and "success" not in verification):
+        return
+    if not isinstance(verification, dict) or not isinstance(verification.get("success"), int):
+        raise TypeError("Invalid daily reward verification response")
+    if verification["success"] == 0:
+        return
+    if submitted:
+        raise GeetestChallengeFailed
+    gt, token = verification.get("gt"), verification.get("challenge")
+    if not isinstance(gt, str) or not gt or not isinstance(token, str) or not token:
+        raise NeedChallenge
+    raise GeetestTriggered(gt, token)
 
 
 class DailyRewardClient(BaseClient):
@@ -79,6 +98,8 @@ class DailyRewardClient(BaseClient):
             headers["x-rpc-sys_version"] = "13"
             headers["x-rpc-platform"] = "android"
             if game == Game.GENSHIN:
+                if endpoint in {"info", "home"}:
+                    endpoint = f"hk4e/{endpoint}"
                 headers["referer"] = (
                     "https://act.mihoyo.com/bbs/event/signin/hk4e/index.html?"
                     "bbs_auth_required=true&act_id=e202311201442471&"
@@ -140,7 +161,12 @@ class DailyRewardClient(BaseClient):
             A DailyRewardInfo object containing information about the user's daily reward status.
         """
         data = await self.request_daily_reward("info", game=game, lang=lang)
-        return DailyRewardInfo(data["is_sign"], data["total_sign_day"])
+        signed, days = data["is_sign"], data["total_sign_day"]
+        if not isinstance(signed, int) or signed not in (0, 1):
+            raise ValueError("Invalid daily sign-in status")
+        if not isinstance(days, int) or isinstance(days, bool) or days < 0:
+            raise ValueError("Invalid daily reward count")
+        return DailyRewardInfo(bool(signed), days)
 
     async def get_monthly_rewards(
         self,
@@ -262,16 +288,7 @@ class DailyRewardClient(BaseClient):
             validate=validate,
         )
 
-        if self.region == Region.CHINESE and daily_reward.get("success", 0) == 1:
-            gt = daily_reward.get("gt", "")
-            challenge = daily_reward.get("challenge", "")
-            raise GeetestTriggered(gt, challenge)
-        if self.region == Region.OVERSEAS:
-            gt_result = daily_reward.get("gt_result")
-            if gt_result is not None and gt_result["success"] != 0:
-                gt = gt_result.get("gt", "")
-                challenge = gt_result.get("challenge", "")
-                raise GeetestTriggered(gt, challenge)
+        _check_verification(daily_reward, self.region, submitted=bool(challenge and validate))
 
         if not reward:
             return None
@@ -280,4 +297,6 @@ class DailyRewardClient(BaseClient):
             self.get_reward_info(game=game or self.game, lang=lang),
             self.get_monthly_rewards(game=game or self.game, lang=lang),
         )
+        if not info.signed_in or not 1 <= info.claimed_rewards <= len(rewards):
+            return None
         return rewards[info.claimed_rewards - 1]

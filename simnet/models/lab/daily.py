@@ -11,7 +11,7 @@ class DailyRewardInfo(NamedTuple):
 
     Attributes:
         signed_in (bool): Whether the user has signed in today.
-        claimed_rewards (int): The number of rewards claimed today.
+        claimed_rewards (int): The number of rewards claimed this month.
     """
 
     signed_in: bool
