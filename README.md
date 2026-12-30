@@ -4,6 +4,8 @@
 
 Modern API wrapper for Genshin Impact & Honkai: Star Rail built on asyncio and pydantic.
 
+For public Enka.Network showcases, use [enka-showcase](https://github.com/PaiGramTeam/enka-showcase) and import `EnkaClient` from `enka_showcase`.
+
 ## Requirements
 
 - Python 3.8+
