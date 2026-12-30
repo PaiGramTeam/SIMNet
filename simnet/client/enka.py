@@ -25,6 +25,8 @@ from simnet.errors import (
 )
 from simnet.models.enka.genshin.showcase import GenshinShowcase
 from simnet.models.enka.genshin.showcase import parse_uid as genshin_uid
+from simnet.models.enka.starrail.showcase import StarRailShowcase
+from simnet.models.enka.starrail.showcase import parse_uid as starrail_uid
 from simnet.models.enka.zzz.showcase import ZZZShowcase
 from simnet.models.enka.zzz.showcase import parse_uid as zzz_uid
 
@@ -36,7 +38,7 @@ if TYPE_CHECKING:
 
 __all__ = ("EnkaClient",)
 
-_Showcase = TypeVar("_Showcase", GenshinShowcase, ZZZShowcase)
+_Showcase = TypeVar("_Showcase", GenshinShowcase, StarRailShowcase, ZZZShowcase)
 _LOGGER = logging.getLogger(__name__)
 _DEFAULT_AGENT = "SIMNet (+https://github.com/PaiGramTeam/SIMNet)"
 _STATUS_ERRORS = {
@@ -106,6 +108,10 @@ class EnkaClient:
         subclasses, while connection failures and timeouts raise NetworkError.
         """
         return await self._fetch(uid, genshin_uid, "/api/uid/{}/", GenshinShowcase)
+
+    async def get_starrail_showcase(self, uid: int | str) -> StarRailShowcase:
+        """Fetch one public Star Rail showcase, including support builds. Observe the returned ttl."""
+        return await self._fetch(uid, starrail_uid, "/api/hsr/uid/{}", StarRailShowcase)
 
     async def get_zzz_showcase(self, uid: int | str) -> ZZZShowcase:
         """Fetch a Zenless Zone Zero showcase without account credentials. Observe the returned ttl."""
