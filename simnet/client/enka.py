@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Self, TypeVar
 
 import httpx2
 from pydantic import ValidationError
@@ -23,15 +23,20 @@ from simnet.errors import (
     NetworkError,
     TimedOut,
 )
-from simnet.models.enka.genshin.showcase import GenshinShowcase, parse_uid
+from simnet.models.enka.genshin.showcase import GenshinShowcase
+from simnet.models.enka.genshin.showcase import parse_uid as genshin_uid
+from simnet.models.enka.zzz.showcase import ZZZShowcase
+from simnet.models.enka.zzz.showcase import parse_uid as zzz_uid
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from types import TracebackType
 
     from simnet.utils.types import TimeoutTypes
 
 __all__ = ("EnkaClient",)
 
+_Showcase = TypeVar("_Showcase", GenshinShowcase, ZZZShowcase)
 _LOGGER = logging.getLogger(__name__)
 _DEFAULT_AGENT = "SIMNet (+https://github.com/PaiGramTeam/SIMNet)"
 _STATUS_ERRORS = {
@@ -100,6 +105,15 @@ class EnkaClient:
         An empty character list is a valid response. Enka errors raise EnkaError
         subclasses, while connection failures and timeouts raise NetworkError.
         """
+        return await self._fetch(uid, genshin_uid, "/api/uid/{}/", GenshinShowcase)
+
+    async def get_zzz_showcase(self, uid: int | str) -> ZZZShowcase:
+        """Fetch a Zenless Zone Zero showcase without account credentials. Observe the returned ttl."""
+        return await self._fetch(uid, zzz_uid, "/api/zzz/uid/{}", ZZZShowcase)
+
+    async def _fetch(
+        self, uid: int | str, parse_uid: Callable[[object], int], path: str, model: type[_Showcase]
+    ) -> _Showcase:
         try:
             player_id = parse_uid(uid)
         except ValueError as exc:
@@ -108,10 +122,10 @@ class EnkaClient:
         # Send a standalone request so even cookies set by a previous response are omitted.
         request = httpx2.Request(
             "GET",
-            f"https://enka.network/api/uid/{player_id}/",
+            "https://enka.network" + path.format(player_id),
             headers={"User-Agent": self._user_agent, "Accept": "application/json"},
         )
-        _LOGGER.debug("Fetching public Genshin showcase")
+        _LOGGER.debug("Fetching public showcase (%s)", model.__name__)
         try:
             response = await self._http.send(request)
         except httpx2.TimeoutException as exc:
@@ -127,7 +141,7 @@ class EnkaClient:
             raise error
 
         try:
-            result = GenshinShowcase.model_validate_json(response.content)
+            result = model.model_validate_json(response.content)
         except ValidationError as exc:
             _LOGGER.warning("Invalid Enka showcase response")
             raise EnkaInvalidResponse(response.status_code) from exc
