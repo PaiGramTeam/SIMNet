@@ -19,6 +19,7 @@ from simnet.models.zzz.chronicle.stats import (
     ZZZBuddyBasic,
     ZZZUserStats,
 )
+from simnet.models.zzz.chronicle.zenkov import ZZZZenkovAbstractInfo, ZZZZenkovDetail
 from simnet.utils.enums import Game
 from simnet.utils.player import recognize_region, recognize_zzz_server
 
@@ -40,6 +41,8 @@ class ZZZBattleChronicleClient(BaseChronicleClient):
         method: str = "GET",
         lang: str | None = None,
         payload: dict[str, Any] | None = None,
+        *,
+        uid_only: bool = False,
     ) -> Mapping[str, Any]:
         """Get an arbitrary object from ZZZ's battle chronicle.
 
@@ -49,6 +52,7 @@ class ZZZBattleChronicleClient(BaseChronicleClient):
             method (str, optional): The HTTP method to use. Defaults to "GET".
             lang (Optional[str], optional): The language of the data. Defaults to None.
             payload (Optional[Dict[str, Any]], optional): The request payload. Defaults to None.
+            uid_only: Omit the legacy role_id and server aliases.
 
         Returns:
             Mapping[str, Any]: The requested object.
@@ -57,16 +61,12 @@ class ZZZBattleChronicleClient(BaseChronicleClient):
             BadRequest: If the request is invalid.
             DataNotPublic: If the requested data is not public.
         """
-        payload = dict(payload or {})
-
         player_id = player_id or self.player_id
-        payload = dict(
-            role_id=player_id,
-            uid=player_id,
-            server=recognize_zzz_server(player_id),
-            region=recognize_zzz_server(player_id),
-            **payload,
-        )
+        server = recognize_zzz_server(player_id)
+        if uid_only:
+            payload = dict(uid=player_id, region=server, **(payload or {}))
+        else:
+            payload = dict(role_id=player_id, uid=player_id, server=server, region=server, **(payload or {}))
 
         data, params = None, None
         if method == "POST":
@@ -397,6 +397,34 @@ class ZZZBattleChronicleClient(BaseChronicleClient):
         payload = {"schedule_type": 2 if previous else 1}
         data = await self._request_zzz_record("holo_boss_detail", player_id, lang=lang, payload=payload)
         return ZZZHoloBossDetail(**data)
+
+    async def get_zzz_zenkov_abstract_info(
+        self, player_id: int | None = None, lang: str | None = None
+    ) -> ZZZZenkovAbstractInfo:
+        """Get Enigma of the Labyrinth progression, map stats and collections."""
+        data = await self._request_zzz_record("zenkov_abstract_info", player_id, lang=lang, uid_only=True)
+        return ZZZZenkovAbstractInfo(**data)
+
+    async def get_zzz_zenkov_detail(
+        self,
+        player_id: int | None = None,
+        *,
+        map_id: int | None = None,
+        difficulty: int | None = None,
+        lang: str | None = None,
+    ) -> ZZZZenkovDetail:
+        """Get the last eight matching runs. Difficulty 1 is Hard and 2 is Hell."""
+        filters = {}
+        if map_id is not None:
+            if map_id <= 0:
+                raise ValueError("Map ID must be positive")
+            filters["map_ids[]"] = map_id
+        if difficulty is not None:
+            if difficulty not in (1, 2):
+                raise ValueError("Invalid labyrinth difficulty")
+            filters["difficulty"] = difficulty
+        data = await self._request_zzz_record("zenkov_detail", player_id, lang=lang, payload=filters, uid_only=True)
+        return ZZZZenkovDetail(**data)
 
     async def get_zzz_cur_gacha_detail(
         self,
