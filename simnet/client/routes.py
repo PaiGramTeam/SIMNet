@@ -15,6 +15,7 @@ __all__ = (
     "InternationalRoute",
     "GameRoute",
     "RECORD_URL",
+    "PLANET_MARKET_URL",
     "GACHA_INFO_URL",
     "AUTH_URL",
     "PASSPORT_URL",
@@ -224,6 +225,11 @@ class GameRoute(BaseRoute):
 
         return self.urls[region][game]
 
+
+PLANET_MARKET_URL = InternationalRoute(
+    overseas="https://sg-act-public-api.hoyoverse.com/event/hyg_wet_market",
+    chinese="https://api-takumi.mihoyo.com/event/hyg_wet_market",
+)
 
 RECORD_URL = GameRoute(
     overseas={
